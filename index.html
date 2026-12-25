@@ -261,8 +261,8 @@
             seg.g.push([x, 8], [x, 9]);
             seg.d.push([x, 16], [x, 17]);
         }
-        for (let y = 2; y <= 7; y++) { seg.f.push([0, y], [1, y]); seg.b.push([5, y], [6, y]); }
-        for (let y = 10; y <= 15; y++) { seg.e.push([0, y], [1, y]); seg.c.push([5, y], [6, y]); }
+        for (let y = 0; y <= 9; y++) { seg.f.push([0, y], [1, y]); seg.b.push([5, y], [6, y]); }
+        for (let y = 8; y <= 17; y++) { seg.e.push([0, y], [1, y]); seg.c.push([5, y], [6, y]); }
         return seg;
     })();
     function digitSvg(ch) {
