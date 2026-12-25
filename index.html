@@ -61,23 +61,21 @@
             text-align: center;
         }
 
+        /* 会場のLEDタイマー風: 7セグメント表示 */
         .digit-wrapper {
-            display: inline-grid;
-            grid-template-columns: repeat(5, 1fr);
-            justify-items: center;
+            display: flex;
             align-items: center;
-            font-family: 'JetBrains Mono', 'Courier New', monospace;
-            font-size: min(28vw, 50vh);
-            line-height: 1;
-            width: 4.5ch; 
-            text-align: center;
+            justify-content: center;
+            gap: min(2vw, 14px);
+            width: min(94vw, 900px);
+            transform: skewX(-4deg);
+            filter: drop-shadow(0 0 6px rgba(255,60,0,.85)) drop-shadow(0 0 22px rgba(255,40,0,.45));
         }
-
-        #timer-display span {
-            display: inline-block;
-            width: 1ch;
-            text-align: center;
-        }
+        .digit-wrapper svg.digit { flex: 1 1 0; height: auto; max-height: 56vh; }
+        .digit-wrapper svg.colon { flex: 0 0 7%; height: auto; max-height: 56vh; }
+        .seg-off { fill: rgba(255,45,0,.07); }
+        .seg-on { fill: #ff3d00; }
+        .colon-dot { fill: #ff3d00; }
 
         .controls-container {
             position: fixed;
@@ -171,9 +169,7 @@
 <div class="main-touch-area" onclick="handleBackgroundClick()">
     <div class="timer-container">
         <div id="status-indicator">READY</div>
-        <div id="timer-display" class="digit-wrapper">
-            <span>0</span><span>0</span><span>:</span><span>0</span><span>0</span>
-        </div>
+        <div id="timer-display" class="digit-wrapper" aria-label="00:00"></div>
     </div>
 </div>
 
@@ -253,17 +249,36 @@
         osc.stop(t + dur);
     }
 
+    // 7セグメントLED描画（会場のタイマー風）
+    const SEG_MAP = {
+        '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
+        '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd'
+    };
+    const SEG_POINTS = {
+        a: '12,2 88,2 96,10 88,18 12,18 4,10',
+        b: '90,22 98,14 98,84 90,92 82,84 82,30',
+        c: '90,108 98,116 98,186 90,194 82,186 82,116',
+        d: '12,182 88,182 96,190 88,198 12,198 4,190',
+        e: '10,108 18,116 18,186 10,194 2,186 2,116',
+        f: '10,22 18,14 18,84 10,92 2,84 2,30',
+        g: '12,92 88,92 96,100 88,108 12,108 4,100'
+    };
+    function digitSvg(ch) {
+        const on = SEG_MAP[ch] || '';
+        const polys = Object.keys(SEG_POINTS).map(k =>
+            `<polygon class="${on.includes(k) ? 'seg-on' : 'seg-off'}" points="${SEG_POINTS[k]}"/>`).join('');
+        return `<svg class="digit" viewBox="0 0 100 200" aria-hidden="true">${polys}</svg>`;
+    }
+    const COLON_SVG = '<svg class="colon" viewBox="0 0 40 200" aria-hidden="true">' +
+        '<circle class="colon-dot" cx="20" cy="62" r="11"/><circle class="colon-dot" cx="20" cy="138" r="11"/></svg>';
+
     function updateDisplay() {
         const m = Math.floor(Math.max(0, timeLeft) / 60);
         const s = Math.max(0, timeLeft) % 60;
-        const timeStr = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        
-        display.innerHTML = '';
-        [...timeStr].forEach(char => {
-            const span = document.createElement('span');
-            span.textContent = char;
-            display.appendChild(span);
-        });
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        display.setAttribute('aria-label', `${mm}:${ss}`);
+        display.innerHTML = digitSvg(mm[0]) + digitSvg(mm[1]) + COLON_SVG + digitSvg(ss[0]) + digitSvg(ss[1]);
     }
 
     function setTimerFromInput(mode) {
