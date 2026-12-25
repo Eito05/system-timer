@@ -247,21 +247,17 @@
         osc.stop(t + dur);
     }
 
-    // ドットLED描画（会場タイマーの再現: 縦長・太い直線・ドット構成）
+    // ドットLED描画（会場タイマーの再現: 縦長・直線・点1行）
     const SEG_MAP = {
         '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
         '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd'
     };
-    // ドット格子: 横7列 x 縦18行、セグメント厚2ドット
+    // ドット格子: 横7列 x 縦18行、セグメントは点1行
     const SEG_DOTS = (() => {
         const seg = { a: [], b: [], c: [], d: [], e: [], f: [], g: [] };
-        for (let x = 0; x <= 6; x++) {
-            seg.a.push([x, 0], [x, 1]);
-            seg.g.push([x, 8], [x, 9]);
-            seg.d.push([x, 16], [x, 17]);
-        }
-        for (let y = 2; y <= 7; y++) { seg.f.push([0, y], [1, y]); seg.b.push([5, y], [6, y]); }
-        for (let y = 10; y <= 15; y++) { seg.e.push([0, y], [1, y]); seg.c.push([5, y], [6, y]); }
+        for (let x = 0; x <= 6; x++) { seg.a.push([x, 0]); seg.g.push([x, 9]); seg.d.push([x, 17]); }
+        for (let y = 1; y <= 8; y++) { seg.f.push([0, y]); seg.b.push([6, y]); }
+        for (let y = 10; y <= 16; y++) { seg.e.push([0, y]); seg.c.push([6, y]); }
         return seg;
     })();
     function digitSvg(ch) {
