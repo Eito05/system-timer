@@ -275,7 +275,8 @@
                 circles += `<circle class="${on.has(x + ',' + y) ? 'dot-on' : 'dot-off'}" cx="${8 + x * 14}" cy="${8 + y * 14}" r="6.9"/>`;
             }
         }
-        return `<svg class="digit" viewBox="0 0 100 254" aria-hidden="true">${circles}</svg>`;
+        const scale = ch === '4' ? ' style="transform: scale(1.07);"' : '';
+        return `<svg class="digit" viewBox="0 0 100 254" aria-hidden="true"${scale}>${circles}</svg>`;
     }
     const COLON_SVG = '<svg class="colon" viewBox="0 0 16 254" aria-hidden="true">' +
         '<circle class="dot-on" cx="8" cy="64" r="3.2"/><circle class="dot-on" cx="8" cy="190" r="3.2"/></svg>';
