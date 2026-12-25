@@ -233,16 +233,24 @@
 
     function playBeep(freq, dur, vol) {
         if (!audioCtx) return;
+        const t = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
         osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
-        osc.connect(gain);
+        osc.frequency.setValueAtTime(freq, t);
+        // 会場の電子音に寄せる: 矩形波＋高域を少し落として、減衰せず一定音量で鳴らす
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(6000, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+        gain.gain.setValueAtTime(vol, t + Math.max(0.005, dur - 0.01));
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(filter);
+        filter.connect(gain);
         gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
+        osc.start(t);
+        osc.stop(t + dur);
     }
 
     function updateDisplay() {
@@ -296,12 +304,14 @@
         // 減らした後の時間 timeLeft が 5, 4, 3, 2, 1 の時に「ピ」を鳴らす
         // これにより、画面が 05, 04, 03, 02, 01 になった瞬間に音が鳴ります
         if (timeLeft <= 5 && timeLeft >= 1) {
-            playBeep(660, 0.08, 0.7); 
+            // ラスト5秒: 440Hzの短い電子音（会場のカウント音に合わせた）
+            playBeep(440, 0.1, 0.35);
         }
 
         // 0になった瞬間に終了音を鳴らして切り替える
         if (timeLeft <= 0) {
-            playBeep(660, 1.2, 0.8); 
+            // 終了: 880Hzの長い電子音
+            playBeep(880, 1.0, 0.35);
             
             // モード切り替え
             currentMode = (currentMode === 'A') ? 'B' : 'A';
