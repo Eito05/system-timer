@@ -247,18 +247,21 @@
         osc.stop(t + dur);
     }
 
-    // ドットLED描画（電光掲示板風・直線的な数字、7セグメントの骨格に沿ってドット配置）
+    // ドットLED描画（電光掲示板風・直線的で太い数字、7セグメント骨格に2ドット厚で配置）
     const SEG_MAP = {
         '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
         '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd'
     };
-    // ドット格子: 横7列 x 縦13行。セグメントごとのドット座標 [x,y]
+    // ドット格子: 横9列 x 縦16行、セグメント厚2ドット
     const SEG_DOTS = (() => {
         const seg = { a: [], b: [], c: [], d: [], e: [], f: [], g: [] };
-        for (let x = 1; x <= 5; x++) { seg.a.push([x, 0]); seg.g.push([x, 6]); seg.d.push([x, 12]); }
-        for (let y = 1; y <= 5; y++) { seg.f.push([0, y]); seg.b.push([6, y]); }
-        for (let y = 7; y <= 11; y++) { seg.e.push([0, y]); seg.c.push([6, y]); }
-        seg.a.push([0, 0], [6, 0]); seg.g.push([0, 6], [6, 6]); seg.d.push([0, 12], [6, 12]);
+        for (let x = 0; x <= 8; x++) {
+            seg.a.push([x, 0], [x, 1]);
+            seg.g.push([x, 7], [x, 8]);
+            seg.d.push([x, 14], [x, 15]);
+        }
+        for (let y = 2; y <= 6; y++) { seg.f.push([0, y], [1, y]); seg.b.push([7, y], [8, y]); }
+        for (let y = 9; y <= 13; y++) { seg.e.push([0, y], [1, y]); seg.c.push([7, y], [8, y]); }
         return seg;
     })();
     function digitSvg(ch) {
@@ -266,15 +269,15 @@
         const on = new Set();
         [...onSegs].forEach(k => SEG_DOTS[k].forEach(([x, y]) => on.add(x + ',' + y)));
         let circles = '';
-        for (let y = 0; y <= 12; y++) {
-            for (let x = 0; x <= 6; x++) {
+        for (let y = 0; y <= 15; y++) {
+            for (let x = 0; x <= 8; x++) {
                 circles += `<circle class="${on.has(x + ',' + y) ? 'dot-on' : 'dot-off'}" cx="${8 + x * 14}" cy="${8 + y * 14}" r="6.9"/>`;
             }
         }
-        return `<svg class="digit" viewBox="0 0 100 184" aria-hidden="true">${circles}</svg>`;
+        return `<svg class="digit" viewBox="0 0 128 226" aria-hidden="true">${circles}</svg>`;
     }
-    const COLON_SVG = '<svg class="colon" viewBox="0 0 16 184" aria-hidden="true">' +
-        '<circle class="dot-on" cx="8" cy="50" r="6.9"/><circle class="dot-on" cx="8" cy="134" r="6.9"/></svg>';
+    const COLON_SVG = '<svg class="colon" viewBox="0 0 16 226" aria-hidden="true">' +
+        '<circle class="dot-on" cx="8" cy="56" r="6.9"/><circle class="dot-on" cx="8" cy="170" r="6.9"/></svg>';
 
     function updateDisplay() {
         const m = Math.floor(Math.max(0, timeLeft) / 60);
