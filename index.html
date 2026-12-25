@@ -247,31 +247,34 @@
         osc.stop(t + dur);
     }
 
-    // ドットマトリクスLED描画（電光掲示板風、5x7ドット）
-    const DOT_MAP = {
-        '0': ['01110','10001','10011','10101','11001','10001','01110'],
-        '1': ['00100','01100','00100','00100','00100','00100','01110'],
-        '2': ['01110','10001','00001','00010','00100','01000','11111'],
-        '3': ['01110','10001','00001','00110','00001','10001','01110'],
-        '4': ['00010','00110','01010','10010','11111','00010','00010'],
-        '5': ['11111','10000','11110','00001','00001','10001','01110'],
-        '6': ['00110','01000','10000','11110','10001','10001','01110'],
-        '7': ['11111','00001','00010','00100','01000','01000','01000'],
-        '8': ['01110','10001','10001','01110','10001','10001','01110'],
-        '9': ['01110','10001','10001','01111','00001','00010','01100']
+    // ドットLED描画（電光掲示板風・直線的な数字、7セグメントの骨格に沿ってドット配置）
+    const SEG_MAP = {
+        '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc',
+        '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abfgcd'
     };
+    // ドット格子: 横7列 x 縦13行。セグメントごとのドット座標 [x,y]
+    const SEG_DOTS = (() => {
+        const seg = { a: [], b: [], c: [], d: [], e: [], f: [], g: [] };
+        for (let x = 1; x <= 5; x++) { seg.a.push([x, 0]); seg.g.push([x, 6]); seg.d.push([x, 12]); }
+        for (let y = 1; y <= 5; y++) { seg.f.push([0, y]); seg.b.push([6, y]); }
+        for (let y = 7; y <= 11; y++) { seg.e.push([0, y]); seg.c.push([6, y]); }
+        seg.a.push([0, 0], [6, 0]); seg.g.push([0, 6], [6, 6]); seg.d.push([0, 12], [6, 12]);
+        return seg;
+    })();
     function digitSvg(ch) {
-        const rows = DOT_MAP[ch] || DOT_MAP['0'];
+        const onSegs = SEG_MAP[ch] || '';
+        const on = new Set();
+        [...onSegs].forEach(k => SEG_DOTS[k].forEach(([x, y]) => on.add(x + ',' + y)));
         let circles = '';
-        rows.forEach((row, y) => {
-            [...row].forEach((bit, x) => {
-                circles += `<circle class="${bit === '1' ? 'dot-on' : 'dot-off'}" cx="${10 + x * 20}" cy="${10 + y * 20}" r="8.2"/>`;
-            });
-        });
-        return `<svg class="digit" viewBox="0 0 100 140" aria-hidden="true">${circles}</svg>`;
+        for (let y = 0; y <= 12; y++) {
+            for (let x = 0; x <= 6; x++) {
+                circles += `<circle class="${on.has(x + ',' + y) ? 'dot-on' : 'dot-off'}" cx="${8 + x * 14}" cy="${8 + y * 14}" r="5.6"/>`;
+            }
+        }
+        return `<svg class="digit" viewBox="0 0 100 184" aria-hidden="true">${circles}</svg>`;
     }
-    const COLON_SVG = '<svg class="colon" viewBox="0 0 20 140" aria-hidden="true">' +
-        '<circle class="dot-on" cx="10" cy="50" r="8.2"/><circle class="dot-on" cx="10" cy="90" r="8.2"/></svg>';
+    const COLON_SVG = '<svg class="colon" viewBox="0 0 16 184" aria-hidden="true">' +
+        '<circle class="dot-on" cx="8" cy="50" r="5.6"/><circle class="dot-on" cx="8" cy="134" r="5.6"/></svg>';
 
     function updateDisplay() {
         const m = Math.floor(Math.max(0, timeLeft) / 60);
